@@ -1,0 +1,29 @@
+# ─── Core ML ────────────────────────────────────────────────────────────────
+torch==2.2.1
+transformers==4.40.1
+accelerate==0.29.3
+peft==0.10.0
+trl==0.8.6
+bitsandbytes==0.43.1
+datasets==2.19.0
+tokenizers==0.19.1
+
+# ─── Data & Evaluation ──────────────────────────────────────────────────────
+scikit-learn==1.4.2
+pandas==2.2.2
+numpy==1.26.4
+sentencepiece==0.2.0
+protobuf==4.25.3
+
+# ─── Experiment Tracking ────────────────────────────────────────────────────
+wandb==0.17.0
+
+# ─── Inference App ──────────────────────────────────────────────────────────
+openai==1.25.0
+gradio==4.31.0
+
+# ─── Utilities ──────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+pyyaml==6.0.1
+tqdm==4.66.4
+huggingface-hub==0.22.2

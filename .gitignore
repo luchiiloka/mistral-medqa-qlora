@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+
+# Secrets — NEVER commit these
+.env
+*.pem
+*.key
+
+# Model weights and large data files
+data/raw/
+data/processed/
+models/
+outputs/
+checkpoints/
+*.bin
+*.safetensors
+*.pt
+*.ckpt
+*.gguf
+
+# WandB
+wandb/
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Gradio
+gradio_cached_examples/
+flagged/
+
+# HuggingFace cache
+.cache/

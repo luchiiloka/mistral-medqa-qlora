@@ -1,0 +1,6 @@
+# Minimal dependencies for HuggingFace Spaces deployment
+# No PyTorch needed — GPT-4o-mini handles all inference via API
+
+gradio==4.31.0
+openai==1.25.0
+python-dotenv==1.0.1

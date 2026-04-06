@@ -1,0 +1,66 @@
+# ─── Training Configuration — Tuned for Google Colab T4 (16 GB VRAM) ───────
+
+model:
+  name: "mistralai/Mistral-7B-Instruct-v0.2"
+  max_seq_length: 512          # T4 constraint: 512 keeps memory safe
+                               # 768 would push VRAM to ~14.5 GB (risky)
+  trust_remote_code: false
+
+data:
+  dataset_name: "bigbio/med_qa"
+  dataset_config: "med_qa_en_bigbio_qa"
+  train_split: "train"
+  validation_split: "validation"
+  test_split: "test"
+  output_dir: "data/processed"
+
+training:
+  output_dir: "outputs/mistral-medqa-qlora"
+  num_train_epochs: 3
+
+  # ── VRAM Budget on T4 (16 GB) ────────────────────────────────────────────
+  # Model in 4-bit NF4:                   ~4.5 GB
+  # Activations (batch=1, seq=512):        ~1.5 GB
+  # Gradients + paged_adamw_8bit:          ~3.0 GB
+  # LoRA parameters (rank=16):             ~0.1 GB
+  # Safety headroom:                       ~2.0 GB
+  # Total:                                ~11.1 GB  ✓ safe under 16 GB
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16         # effective batch = 1 * 16 = 16
+
+  learning_rate: 2.0e-4
+  weight_decay: 0.001
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+
+  # paged_adamw_8bit: bitsandbytes paged optimizer — pages optimizer states
+  # to CPU RAM when GPU pressure is high. Saves ~2-3 GB vs standard AdamW.
+  optim: "paged_adamw_8bit"
+
+  fp16: true                             # T4 supports fp16 tensor cores
+  bf16: false                            # T4 (Turing sm_75) does NOT support bf16
+                                         # bf16 needs Ampere (sm_80+)
+  tf32: false
+
+  # gradient_checkpointing recomputes activations on backward pass
+  # instead of storing them → saves ~40% activation VRAM at ~20% compute cost
+  gradient_checkpointing: true
+
+  dataloader_num_workers: 0              # Colab does not benefit from multiprocessing
+  save_strategy: "epoch"
+  evaluation_strategy: "epoch"
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  logging_steps: 25
+  report_to: "wandb"
+  seed: 42
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_compute_dtype: "float16"      # Must be float16 on T4 (not bfloat16)
+  bnb_4bit_quant_type: "nf4"             # NormalFloat4 — best quality for LLM weights
+                                         # preserves more precision than INT4
+  bnb_4bit_use_double_quant: true        # Quantize the quantization constants
+                                         # saves ~0.4 extra bits per parameter

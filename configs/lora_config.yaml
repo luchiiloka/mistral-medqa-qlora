@@ -1,0 +1,42 @@
+# ─── LoRA / QLoRA Configuration for Mistral-7B-Instruct-v0.2 ────────────────
+
+lora:
+  # Rank controls the number of trainable parameters per layer.
+  # r=16 is a sweet spot for domain adaptation:
+  #   - r=8:  fewer params, may underfit on medical domain knowledge
+  #   - r=16: good capacity for USMLE-style clinical reasoning
+  #   - r=32: more capacity but ~2x VRAM for LoRA params (still fine on T4)
+  r: 16
+
+  # lora_alpha is the scaling factor applied to LoRA updates.
+  # Convention: alpha = 2 * r → effective learning rate scale = alpha/r = 2.0
+  lora_alpha: 32
+
+  # Light dropout for regularization — prevents overfitting on 10k examples
+  lora_dropout: 0.05
+
+  # Do not add trainable bias terms — keeps adapter smaller
+  bias: "none"
+
+  task_type: "CAUSAL_LM"
+
+  # ── Target modules for Mistral-7B-Instruct-v0.2 ──────────────────────────
+  # Mistral uses the same projection names as LLaMA-2.
+  # Targeting all 7 projection matrices (attention + feed-forward) gives
+  # the most expressive adapter for domain knowledge transfer.
+  #
+  # Minimum viable set: [q_proj, v_proj]
+  # Full set (used here): all projections below
+  target_modules:
+    - "q_proj"       # Query projection (attention)
+    - "k_proj"       # Key projection (attention)
+    - "v_proj"       # Value projection (attention)
+    - "o_proj"       # Output projection (attention)
+    - "gate_proj"    # Gate projection (SwiGLU feed-forward)
+    - "up_proj"      # Up projection (SwiGLU feed-forward)
+    - "down_proj"    # Down projection (SwiGLU feed-forward)
+
+  # Keep adapter weights separate (don't merge into base model during training).
+  # Merge explicitly after training using pipeline.py for inference.
+  # This allows re-loading the adapter without re-downloading the full model.
+  merge_weights: false
